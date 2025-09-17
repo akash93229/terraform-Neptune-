@@ -1,0 +1,12 @@
+[
+	{
+		"filename": "plan.json",
+		"namespace": "main",
+		"successes": 1,
+		"failures": [
+			{
+				"msg": "Neptune instance 'aws_neptune_cluster_instance.test' must not be publicly accessible"
+			}
+		]
+	}
+]
