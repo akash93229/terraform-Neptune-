@@ -1,6 +1,28 @@
-data "aws_region" "current" {}
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
 data "aws_partition" "current" {}
-data "aws_caller_identity" "current" {}
+
+resource "aws_iam_role" "example" {
+  name = "example-role"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Principal = {
+        Service = "ec2.amazonaws.com"
+      }
+      Action = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "this" {
+  role       = aws_iam_role.example.name
+  policy_arn = "arn:${data.aws_partition.current.partition}:iam::aws:policy/service-role/ROSAKMSProviderPolicy"
+}
 
 ######################
 # Neptune cluster
@@ -108,7 +130,11 @@ resource "aws_neptune_cluster_instance" "read_replicas" {
     try(var.neptune_cluster_instance_tags, {})
   )
 }
-
+resource "aws_neptune_cluster_instance" "test" {
+  cluster_identifier   = aws_neptune_cluster.this[0].id
+  instance_class       = "db.r5.large"
+  publicly_accessible  = true
+}
 ######################
 # Cluster snapshot
 ######################
@@ -324,9 +350,8 @@ resource "aws_iam_role" "this" {
   )
 }
 
-resource "aws_iam_role_policy_attachment" "this" {
-  count = var.create_neptune_iam_role ? 1 : 0
-
+resource "aws_iam_role_policy_attachment" "neptune_role_attach" {
+  count      = var.create_neptune_iam_role ? 1 : 0
   role       = aws_iam_role.this[0].name
   policy_arn = "arn:${data.aws_partition.current.partition}:iam::aws:policy/service-role/ROSAKMSProviderPolicy"
 }

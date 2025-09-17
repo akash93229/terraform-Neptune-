@@ -23,9 +23,10 @@ variable "backup_retention_period" {
 }
 
 variable "cluster_identifier" {
-  description = "The cluster identifier. Required if create_neptune_cluster is true."
   type        = string
-  default     = null
+  description = "Identifier for the Neptune cluster"
+  
+  default     = "example-neptune-cluster"
 }
 
 variable "cluster_identifier_prefix" {
@@ -402,9 +403,9 @@ variable "storage_type" {
 }
 
 variable "subnet_ids" {
-  description = "A list of subnet IDs to associate with the Neptune cluster"
   type        = list(string)
-  default     = null
+  description = "List of subnet IDs"
+  default     = []
 }
 
 variable "subnet_name_filters" {

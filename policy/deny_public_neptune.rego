@@ -1,18 +1,38 @@
+
 package terraform.analysis
 
-# Block Neptune if associated with public access
+# ❌ Deny if any Neptune instance is publicly accessible
 deny[msg] {
-  input.resource_type == "aws_security_group_rule"
-  input.config.type == "ingress"
-  input.config.from_port == 8182
-  input.config.to_port == 8182
-  input.config.cidr_blocks[_] == "0.0.0.0/0"
-  msg := "Inbound access to Neptune (port 8182) from 0.0.0.0/0 is not allowed"
+  resource := input.resources[_]
+  resource.type == "aws_neptune_cluster_instance"
+  
+  instance := resource.instances[_]
+  instance.attributes.publicly_accessible == true
+
+  msg := sprintf(
+    "Neptune instance '%s' must not be publicly accessible",
+    [resource.name]
+  )
 }
 
-# Optional: Block if 'publicly_accessible' is ever used in Neptune config
+# ❌ Deny if any SG allows ingress to port 8182 from 0.0.0.0/0
 deny[msg] {
-  input.resource_type == "aws_neptune_cluster_instance"
-  input.config.publicly_accessible == true
-  msg := "Neptune instance must not be publicly accessible"
+  resource := input.resources[_]
+  resource.type == "aws_security_group"
+
+  instance := resource.instances[_]
+  ingress := instance.attributes.ingress[_]
+
+  ingress.from_port == 8182
+  ingress.to_port == 8182
+  ingress.cidr_blocks[_] == "0.0.0.0/0"
+
+  msg := sprintf(
+    "Inbound access to Neptune (port 8182) from 0.0.0.0/0 is not allowed (SG: %s)",
+    [resource.name]
+  )
+
 }
+
+
+
