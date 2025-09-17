@@ -30,3 +30,4 @@ terraform.rc
 
 # Lambda directories
 builds/
+awscliv2.zip
